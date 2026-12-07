@@ -15,11 +15,12 @@ Aplicativo web instalável para organizar esboços de discursos, a presidência 
 
 ## Reunião do meio de semana
 
-- No topo, escolha **Meio de semana**. Em **Editar semana**, informe a data e toque em **Abrir a semana no site** para ver a programação no wol.jw.org.
-- Copie o texto da semana e cole em **Colar a programação**. O app separa as partes, os minutos e os cânticos. O restante do texto é descartado e não fica salvo.
-- Preencha quem faz cada parte. Na aba **Presidência**, cada parte tem um cronômetro próprio. O app guarda o tempo usado e mostra em vermelho quando a parte passou do tempo.
+- No topo, escolha **Meio de semana**. Em **Editar semana**, cole o texto da apostila copiado do JW Library ou do site. Pode colar várias semanas de uma vez (até a apostila inteira).
+- Toque em **Encontrar semanas**, marque as semanas que quer guardar e toque em **Guardar semanas marcadas**. Ao importar de novo uma semana já guardada, os nomes e os textos são mantidos.
+- Em cada semana dá para preencher presidente, orações, introdução, quem faz cada parte, texto antes e depois de cada parte e anúncios finais.
+- Na aba **Presidência**, escolha a semana (o app abre na semana atual). Cada parte tem um cronômetro próprio, que guarda o tempo usado e mostra em vermelho quando passou do tempo.
 
-**Por que o app não baixa a programação sozinho:** os termos de uso do jw.org proíbem distribuir software que copie ou extraia textos do site. Por isso o app só abre o link da semana, e a cópia é feita pelo próprio usuário.
+**Por que o app não baixa a programação sozinho:** os termos de uso do jw.org proíbem distribuir software que copie ou extraia textos do site. Por isso o app não traz nenhuma programação: cada usuário copia a própria apostila, e o app guarda no aparelho só a ordem das partes, os títulos, os minutos e os cânticos.
 
 ## Código aberto e manutenção oficial
 

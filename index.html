@@ -281,7 +281,15 @@ footer.foot{text-align:center;color:var(--muted);font-size:.85rem;padding-block:
 .ms-campos .w2{grid-column:1/-1;order:3}
 .ms-campos .ms-tf{grid-column:1/-1;order:2}
 @media(min-width:620px){.ms-campos{grid-template-columns:70px 80px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}.ms-campos :is(.w2,.ms-tf){grid-column:auto;order:0}}
-.blk details summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted)}
+.blk details{margin-top:8px}
+:is(.blk,.ms-mais) summary{cursor:pointer;font-weight:700;font-size:.92rem;color:var(--accent);min-height:32px;display:flex;align-items:center}
+.ms-mais{margin-top:12px}
+.ms-sec[data-s="nota"]{--sc:var(--c2)}
+.sheet p.ms-livre{margin:0 0 .6em;padding:0 12px}
+.ms-depois{margin:.35em 0 0}
+.ms-escolher{margin-bottom:12px}
+.ms-escolha .check{font-weight:400;align-items:flex-start}
+.ms-escolha .check span{font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
@@ -361,47 +369,70 @@ footer.foot{text-align:center;color:var(--muted);font-size:.85rem;padding-block:
     <button class="btn sm wake">Manter tela ligada</button>
     <button class="btn sm fundo" data-view="pres">Fundo escuro</button>
   </div>
+  <div class="f ms-escolher"><label for="msSelV">Semana</label><select class="ms-sel" id="msSelV"></select></div>
   <article class="sheet" id="msSheet" tabindex="-1"></article>
 </section>
 
 <!-- EDITAR SEMANA (meio de semana) -->
 <section id="tab-editar-meio" role="tabpanel" hidden>
-  <p class="hint">Programação da reunião do meio de semana. Fica salva neste aparelho.</p>
-  <div class="card"><h3>Semana</h3><div class="grid">
-    <div class="f"><label for="msSemana">Data da reunião</label><input type="date" id="msSemana"><small id="msSemanaInfo"></small></div>
-    <div class="f"><span class="lbl">Programação no site</span><button class="btn" type="button" id="msAbrirSite">Abrir a semana no site ↗</button>
-      <small>Abre a página da semana no wol.jw.org. Lá, toque na apostila da semana.</small></div>
-    <div class="f"><label for="msRotulo">Título da semana</label><input id="msRotulo" placeholder="Ex.: 7-13 de dezembro"></div>
-    <div class="f"><label for="msLeitura">Leitura da semana</label><input id="msLeitura" placeholder="Ex.: Ezequiel 3-4"></div>
-    <div class="f"><label for="msPresidente">Presidente</label><input id="msPresidente"></div>
-    <div class="f"><label for="msOracaoIni">Oração inicial</label><input id="msOracaoIni"></div>
-    <div class="f"><label for="msOracaoFim">Oração final</label><input id="msOracaoFim"></div>
-  </div></div>
-
   <div class="card">
-    <h3>Colar a programação</h3>
-    <p class="hint">No site, selecione o texto da semana (do primeiro cântico até o cântico final), copie e cole aqui. O app aproveita só os títulos, os minutos e os cânticos. O resto do texto é descartado e não fica salvo.</p>
-    <div class="f"><label for="msColar">Texto copiado</label><textarea id="msColar" rows="6"></textarea></div>
-    <div class="tools" style="margin-top:10px"><button class="btn primary" type="button" id="msOrganizar">Organizar partes</button></div>
-    <span class="confirm" id="msColarConfirm" hidden>As partes atuais e os nomes preenchidos serão substituídos.
-      <button class="btn sm danger" type="button" id="msColarSim">Substituir</button><button class="btn sm" type="button" id="msColarNao">Cancelar</button></span>
+    <h3>Importar da apostila</h3>
+    <p class="hint">Abra a apostila no JW Library ou no site, copie as semanas e cole aqui. Pode colar várias semanas de uma vez. O app guarda só a ordem das partes, os títulos, os minutos e os cânticos.</p>
+    <div class="f"><label for="msColar">Texto copiado da apostila</label><textarea id="msColar" rows="5" placeholder="Cole aqui"></textarea></div>
+    <div class="tools" style="margin-top:10px">
+      <button class="btn primary" type="button" id="msOrganizar">Encontrar semanas</button>
+      <button class="btn" type="button" id="msAbrirSite">Abrir a apostila no site ↗</button>
+    </div>
+    <div id="msEscolha" hidden>
+      <p class="lbl" style="margin:8px 0">Quais semanas você quer guardar?</p>
+      <div id="msEscolhaLista" class="ms-escolha"></div>
+      <div class="tools" style="margin-top:10px">
+        <button class="btn primary" type="button" id="msImportar">Guardar semanas marcadas</button>
+        <button class="btn" type="button" id="msImportarNao">Cancelar</button>
+      </div>
+    </div>
+    <details class="ms-mais"><summary>Criar uma semana sem colar</summary>
+      <div class="row" style="margin-top:8px"><input type="date" id="msNovaData" aria-label="Data da semana" style="width:auto">
+        <button class="btn" type="button" id="msCriar">Criar semana em branco</button></div>
+    </details>
   </div>
 
-  <div class="card">
-    <h3>Texto de transição</h3>
-    <p class="hint">Usado nas partes em que você não escreveu um texto próprio. Campos: <b>{designado}</b>, <b>{ajudante}</b>, <b>{titulo}</b>, <b>{min}</b>. Deixe vazio para não mostrar.</p>
-    <div class="f"><label for="msModelo">Modelo</label><input id="msModelo"></div>
-  </div>
+  <div id="msVazioEdit" class="empty-state">Nenhuma semana guardada ainda. Cole a apostila acima.</div>
 
-  <div class="card">
-    <div class="card-head"><h3>Partes</h3><span class="spacer"></span><span class="sum" id="msSoma"></span></div>
-    <div id="msLista"></div>
-  </div>
+  <div id="msEdicao" hidden>
+    <div class="card"><h3>Semana</h3><div class="grid">
+      <div class="f full"><label for="msSelE">Semana que você está editando</label><select class="ms-sel" id="msSelE"></select></div>
+      <div class="f"><label for="msRotulo">Título da semana</label><input id="msRotulo" placeholder="Ex.: 7-13 de dezembro"></div>
+      <div class="f"><label for="msLeitura">Leitura da semana</label><input id="msLeitura" placeholder="Ex.: Ezequiel 3-4"></div>
+      <div class="f"><label for="msPresidente">Presidente</label><input id="msPresidente"></div>
+      <div class="f"><label for="msOracaoIni">Oração inicial</label><input id="msOracaoIni"></div>
+      <div class="f"><label for="msOracaoFim">Oração final</label><input id="msOracaoFim"></div>
+    </div></div>
 
-  <div class="tools">
-    <button class="btn" type="button" id="msNova">Nova semana</button>
-    <span class="confirm" id="msNovaConfirm" hidden>Limpar a semana atual?
-      <button class="btn sm danger" type="button" id="msNovaSim">Limpar</button><button class="btn sm" type="button" id="msNovaNao">Cancelar</button></span>
+    <div class="card"><h3>Introdução</h3>
+      <div class="f"><label for="msIntro">O que você vai falar no início da reunião</label><textarea id="msIntro" rows="3"></textarea></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Partes</h3><span class="spacer"></span><span class="sum" id="msSoma"></span></div>
+      <p class="hint">Preencha os nomes. Em cada parte, toque em “Texto antes e depois” para escrever o que vai falar.</p>
+      <div id="msLista"></div>
+    </div>
+
+    <div class="card"><h3>Anúncios finais</h3>
+      <div class="f"><label for="msAnuncios">Anúncios antes dos comentários finais</label><textarea id="msAnuncios" rows="3"></textarea></div>
+    </div>
+
+    <details class="card ms-mais"><summary>Texto automático antes de cada parte</summary>
+      <p class="hint" style="margin-top:8px">Aparece nas partes em que você não escreveu um texto “antes”. Campos: <b>{designado}</b>, <b>{ajudante}</b>, <b>{titulo}</b>, <b>{min}</b>. Deixe vazio para não usar.</p>
+      <div class="f"><label for="msModelo">Texto automático</label><input id="msModelo"></div>
+    </details>
+
+    <div class="tools">
+      <button class="btn danger" type="button" id="msExcluir">Excluir esta semana</button>
+      <span class="confirm" id="msExcluirConfirm" hidden>Excluir a semana e os nomes preenchidos?
+        <button class="btn sm danger" type="button" id="msExcluirSim">Excluir</button><button class="btn sm" type="button" id="msExcluirNao">Cancelar</button></span>
+    </div>
   </div>
 </section>
 
@@ -561,6 +592,7 @@ footer.foot{text-align:center;color:var(--muted);font-size:.85rem;padding-block:
       <input type="file" id="arquivoBackup" accept=".json,application/json" hidden>
     </div>
   </div>
+  <div class="card"><h3>Semanas do meio de semana</h3><ul class="hist" id="msHist"></ul></div>
   <div class="card"><h3>Discursos salvos</h3><ul class="hist" id="discHist"></ul></div>
   <div class="card"><h3>Presidências salvas</h3><ul class="hist" id="hist"></ul></div>
 </section>
@@ -1267,7 +1299,7 @@ function gravarBackup(b){
   }
 }
 $("exportarBackup").onclick=()=>{
-  const b={tipo:BACKUP_TIPO,versao:3,atual:S,historico:getHist(),discursos:getDiscHist(),discursoAtual:D,preferencias:C,tamanhoLetra:fs,meio:M,modo:modoAtual};
+  const b={tipo:BACKUP_TIPO,versao:3,atual:S,historico:getHist(),discursos:getDiscHist(),discursoAtual:D,preferencias:C,tamanhoLetra:fs,meio:W,modo:modoAtual};
   const arquivo=new Blob([JSON.stringify(b,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(arquivo);
   const link=document.createElement("a");
@@ -1300,68 +1332,97 @@ const h0=location.hash.slice(1);showTab(TABS.includes(h0)?h0:(h0==="esboco"?"pre
 
 <script>
 /* ================= Reunião do meio de semana =================
-   A programação NÃO é baixada do jw.org: os termos de uso do site proíbem
-   distribuir software que extraia textos dele. O usuário abre a página
-   (link da semana), copia e cola; o app guarda só títulos, minutos e cânticos. */
+   A programação NÃO é baixada do jw.org nem fica no código: os termos de uso
+   do site proíbem distribuir software/conteúdo extraído dele. Cada usuário
+   copia a própria apostila e cola; o app guarda no aparelho só a ordem das
+   partes, os títulos, os minutos e os cânticos. */
 const SECOES=[["abertura","Abertura"],["tesouros","Tesouros da Palavra de Deus"],["ministerio","Faça seu melhor no ministério"],["vida","Nossa vida cristã"],["encerramento","Encerramento"]];
 const SECAO_ORDEM=Object.fromEntries(SECOES.map(([k],i)=>[k,i]));
 const MODELO_PAD="Agora, {designado} vai apresentar a parte “{titulo}”.";
 const TIPOS_MS={parte:"Parte",cantico:"Cântico",comentarios:"Comentários"};
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const txt=v=>typeof v==="string"?v:(v==null?"":String(v));
-
-function segundaDaSemana(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-  x.setDate(x.getDate()-((x.getDay()+6)%7));
-  return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
+const isoDe=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+const dataDe=iso=>{const[y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d)};
+function segundaDaSemana(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return isoDe(x)}
 function isoSemana(iso){const[y,m,d]=iso.split("-").map(Number);const t=new Date(Date.UTC(y,m-1,d));
   const dia=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dia);
   const ano=t.getUTCFullYear(),ini=Date.UTC(ano,0,1);return[ano,Math.ceil(((t-ini)/864e5+1)/7)]}
 function linkSemana(iso){const[ano,sem]=isoSemana(iso);return`https://wol.jw.org/pt/wol/meetings/r5/lp-t/${ano}/${sem}`}
-function faixaSemana(iso){const[y,m,d]=iso.split("-").map(Number);const a=new Date(y,m-1,d);a.setDate(a.getDate()-((a.getDay()+6)%7));
-  const b=new Date(a);b.setDate(a.getDate()+6);const f=x=>x.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
-  return`Semana de ${f(a)} a ${f(b)}`}
+function faixaSemana(iso){const a=dataDe(segundaDaSemana(dataDe(iso))),b=new Date(a);b.setDate(a.getDate()+6);
+  const f=x=>x.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});return`Semana de ${f(a)} a ${f(b)}`}
+const mesNum=nome=>{const n=nome.toLowerCase().replace("marco","março");return MESES.indexOf(n)};
 
-const novaParte=(secao,tipo,titulo="",min="",num="")=>({id:uid(),secao,tipo,num,titulo,min,ref:"",designado:"",ajudante:"",transicao:"",usado:0});
+const novaParte=(secao,tipo,titulo="",min="",num="")=>({id:uid(),secao,tipo,num,titulo,min,ref:"",designado:"",ajudante:"",transicao:"",depois:"",usado:0});
 function modeloSemana(){return[
   novaParte("abertura","cantico","Cântico  e oração"),novaParte("abertura","comentarios","Comentários iniciais","1"),
   novaParte("tesouros","parte","","10","1"),novaParte("tesouros","parte","Joias espirituais","10","2"),novaParte("tesouros","parte","Leitura da Bíblia","4","3"),
   novaParte("ministerio","parte","","","4"),novaParte("ministerio","parte","","","5"),novaParte("ministerio","parte","","","6"),
   novaParte("vida","cantico","Cântico "),novaParte("vida","parte","","15","7"),novaParte("vida","parte","Estudo bíblico de congregação","30","8"),
   novaParte("encerramento","comentarios","Comentários finais","3"),novaParte("encerramento","cantico","Cântico  e oração")]}
-const MVAZIO=()=>({semana:segundaDaSemana(),rotulo:"",leitura:"",presidente:"",oracaoIni:"",oracaoFim:"",modelo:MODELO_PAD,partes:modeloSemana()});
+const novaSemana=(iso,partes=modeloSemana())=>({semana:iso,rotulo:"",leitura:"",presidente:"",oracaoIni:"",oracaoFim:"",introducao:"",anuncios:"",partes});
 
 function normParte(p){const q=novaParte("vida","parte");if(!objeto(p))return q;
-  for(const k of["num","titulo","min","ref","designado","ajudante","transicao"])q[k]=txt(p[k]).slice(0,600);
+  for(const k of["num","titulo","min","ref","designado","ajudante","transicao","depois"])q[k]=txt(p[k]).slice(0,2000);
   if(idSeguro(p.id))q.id=p.id;if(p.secao in SECAO_ORDEM)q.secao=p.secao;if(p.tipo in TIPOS_MS)q.tipo=p.tipo;
   q.usado=Number.isFinite(p.usado)&&p.usado>=0?Math.round(p.usado):0;return q}
-function normMeio(x){const v=MVAZIO();if(!objeto(x))return v;
-  for(const k of["rotulo","leitura","presidente","oracaoIni","oracaoFim","modelo"])if(typeof x[k]==="string")v[k]=x[k].slice(0,600);
-  if(typeof x.semana==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.semana))v.semana=x.semana;
+const isoOk=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+function normSemana(x,iso){const v=novaSemana(iso,[]);
+  for(const k of["rotulo","leitura","presidente","oracaoIni","oracaoFim","introducao","anuncios"])if(typeof x[k]==="string")v[k]=x[k].slice(0,4000);
   if(Array.isArray(x.partes))v.partes=x.partes.slice(0,60).map(normParte);return v}
-function meioValido(x){return objeto(x)&&Array.isArray(x.partes)&&x.partes.every(p=>objeto(p)&&idSeguro(p.id)&&typeof p.titulo==="string")}
+function normMeio(x){const w={atual:"",modelo:MODELO_PAD,semanas:{}};if(!objeto(x))return w;
+  if(Array.isArray(x.partes)&&isoOk(x.semana)){ // formato antigo (uma semana só)
+    const iso=segundaDaSemana(dataDe(x.semana));w.semanas[iso]=normSemana(x,iso);w.atual=iso;if(typeof x.modelo==="string")w.modelo=x.modelo;return w}
+  if(typeof x.modelo==="string")w.modelo=x.modelo.slice(0,600);
+  if(objeto(x.semanas))for(const[iso,s]of Object.entries(x.semanas))if(isoOk(iso)&&objeto(s))w.semanas[iso]=normSemana(s,iso);
+  w.atual=isoOk(x.atual)&&w.semanas[x.atual]?x.atual:(Object.keys(w.semanas).sort()[0]||"");return w}
+function meioValido(x){return objeto(x)&&objeto(x.semanas)&&Object.entries(x.semanas).every(([iso,s])=>isoOk(iso)&&objeto(s)&&
+  Array.isArray(s.partes)&&s.partes.every(p=>objeto(p)&&idSeguro(p.id)&&typeof p.titulo==="string"))}
 
-let M=normMeio(ls.get(MKEY,null));
+let W=normMeio(ls.get(MKEY,null));
+let M=W.semanas[W.atual]||null;
 let modoAtual=ls.get(MODOKEY,"fim")==="meio"?"meio":"fim";
-const saveM=()=>ls.set(MKEY,M);
-const ordenadas=()=>M.partes.map((p,i)=>[p,i]).sort((a,b)=>SECAO_ORDEM[a[0].secao]-SECAO_ORDEM[b[0].secao]||a[1]-b[1]).map(x=>x[0]);
+const saveM=()=>ls.set(MKEY,W);
+const semanasOrdenadas=()=>Object.keys(W.semanas).sort();
+const rotuloDaSemana=s=>s.rotulo?s.rotulo.toLowerCase().replace(/^./,c=>c.toUpperCase()):faixaSemana(s.semana);
+const ordenadas=()=>M?M.partes.map((p,i)=>[p,i]).sort((a,b)=>SECAO_ORDEM[a[0].secao]-SECAO_ORDEM[b[0].secao]||a[1]-b[1]).map(x=>x[0]):[];
 const cronometrada=p=>p.tipo!=="cantico"&&(+p.min||0)>0;
 const rotuloAjudante=p=>/estudo b[íi]blico/i.test(p.titulo)?"Leitor":p.secao==="ministerio"?"Ajudante":"";
 const rotuloDesignado=p=>/estudo b[íi]blico/i.test(p.titulo)?"Dirigente":p.secao==="ministerio"||/leitura da b[íi]blia/i.test(p.titulo)?"Estudante":"Designado";
 const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 
-/* ---------- Organizar o texto colado ---------- */
-function organizarProgramacao(bruto){
+/* Escolhe a semana pela data de hoje: a semana atual, senão a próxima guardada. */
+function semanaDeHoje(){const hoje=segundaDaSemana(),l=semanasOrdenadas();
+  return W.semanas[hoje]?hoje:(l.find(i=>i>hoje)||l[l.length-1]||"")}
+function selecionarSemana(iso){if(mmAtiva)pararParte(false);W.atual=iso;M=W.semanas[iso]||null;saveM();renderTudoMeio()}
+
+/* ---------- Ler o texto colado ---------- */
+const reSemana=/^(\d{1,2})(?:\s+de\s+([a-zçã]+))?(?:\s+de\s+\d{4})?\s*[-–—]\s*(\d{1,2})\s+de\s+([a-zçã]+)(?:\s+de\s+(\d{4}))?\s*(?:\|\s*(.+))?$/i;
+function anoProvavel(dia,mes){const hoje=new Date();let melhor=null;
+  for(const a of[hoje.getFullYear()-1,hoje.getFullYear(),hoje.getFullYear()+1]){const d=new Date(a,mes,dia),dist=Math.abs(d-hoje);if(!melhor||dist<melhor[1])melhor=[d,dist]}
+  return melhor[0]}
+function lerSemanas(bruto){
   const linhas=bruto.replace(/\r/g,"").split("\n").map(l=>l.replace(/[\s ]+/g," ").trim()).filter(Boolean);
+  const semanas=[];let atual=null;
+  for(let i=0;i<linhas.length;i++){const l=linhas[i],m=l.length<70&&l.match(reSemana);
+    if(m){const mesIni=mesNum(m[2]||m[4]);
+      if(mesIni>=0){let d=m[5]?new Date(+m[5],mesIni,+m[1]):anoProvavel(+m[1],mesIni);
+        if(m[5]&&!m[2]&&+m[1]>+m[3])d=new Date(+m[5],mesIni-1,+m[1]);
+        atual={iso:segundaDaSemana(d),rotulo:l.replace(/\s*\|.*$/,""),leitura:m[6]||"",linhas:[]};semanas.push(atual);
+        const nx=linhas[i+1];
+        if(!atual.leitura&&nx&&nx.length<40&&/\d/.test(nx)&&nx===nx.toUpperCase()&&!/^\d+\./.test(nx)&&!/^c[âa]ntico/i.test(nx)){atual.leitura=nx;i++}
+        continue}}
+    if(atual)atual.linhas.push(l)}
+  return semanas.map(s=>({iso:s.iso,rotulo:s.rotulo,leitura:s.leitura,partes:lerPartes(s.linhas)})).filter(s=>s.partes.length)}
+function lerPartes(linhas){
   const SEC=[[/^tesouros da palavra de deus$/i,"tesouros"],[/^fa[çc]a seu melhor no minist[ée]rio$/i,"ministerio"],[/^nossa vida crist[ãa]$/i,"vida"]];
   const minRe=/\((\d{1,2})\s*min\.?\)/i;
-  const partes=[];let secao="abertura",rotulo="",leitura="",ultimoNum=0;
-  for(let i=0;i<linhas.length;i++){const l=linhas[i];
-    if(!rotulo&&l.length<40&&/^\d{1,2}(\s+de\s+[a-zç]+)?\s*[-–—]\s*\d{1,2}\s+de\s+[a-zç]+$/i.test(l)){
-      rotulo=l;const nx=linhas[i+1];
-      if(nx&&nx.length<40&&/\d/.test(nx)&&nx===nx.toUpperCase()&&!/^\d+\./.test(nx)){leitura=nx;i++}continue}
+  const partes=[];let secao="abertura",ultimoNum=0,fim=false;
+  for(let i=0;i<linhas.length&&!fim;i++){const l=linhas[i];
     const sec=SEC.find(([re])=>re.test(l));if(sec){secao=sec[1];continue}
     const num=l.match(/^(\d{1,2})\.\s*(.+)$/);
-    if(num&&+num[1]>ultimoNum&&+num[1]<=12&&num[2].length<=100){
-      ultimoNum=+num[1];let titulo=num[2],min="",ref="";
+    if(num&&+num[1]===ultimoNum+1&&num[2].length<=100){
+      ultimoNum=+num[1];if(secao==="abertura")secao="tesouros";let titulo=num[2],min="",ref="";
       let m=titulo.match(minRe);
       if(m){min=m[1];ref=titulo.slice(m.index+m[0].length);titulo=titulo.slice(0,m.index)}
       else for(let j=i+1;j<=i+2&&j<linhas.length;j++){m=linhas[j].match(minRe);
@@ -1370,48 +1431,64 @@ function organizarProgramacao(bruto){
       const p=novaParte(secao,"parte",titulo.trim().replace(/[.:]$/,""),min,num[1]);p.ref=ref;partes.push(p);continue}
     if(l.length<=90&&/^(c[âa]ntico\s+\d+|coment[áa]rios\s+(iniciais|finais))/i.test(l)){
       for(const seg of l.split("|").map(x=>x.trim()).filter(Boolean)){
-        if(/^c[âa]ntico\s+\d+/i.test(seg))partes.push(novaParte(secao,"cantico",seg.replace(minRe,"").trim()));
+        if(/^c[âa]ntico\s+\d+/i.test(seg)){partes.push(novaParte(secao,"cantico",seg.replace(minRe,"").trim()));if(secao==="encerramento")fim=true}
         else if(/^coment[áa]rios/i.test(seg)){if(/finais/i.test(seg))secao="encerramento";
-          const mm=seg.match(minRe);partes.push(novaParte(secao,"comentarios",seg.replace(minRe,"").trim(),mm?mm[1]:""))}}
-    }
+          const mm=seg.match(minRe);partes.push(novaParte(secao,"comentarios",seg.replace(minRe,"").trim(),mm?mm[1]:""))}}}
   }
-  return{rotulo,leitura,partes}
-}
+  return partes}
+/* Ao importar de novo uma semana já guardada, mantém nomes e textos. */
+function chavesPartes(partes){const cont={};return partes.map(p=>{if(p.tipo==="parte")return"p"+p.num;
+  const k=p.tipo+p.secao;cont[k]=(cont[k]||0)+1;return k+cont[k]})}
+function mesclar(antiga,nova){const ka=chavesPartes(antiga.partes),kn=chavesPartes(nova.partes);
+  nova.partes.forEach((p,i)=>{const j=ka.indexOf(kn[i]);if(j<0)return;const a=antiga.partes[j];
+    for(const k of["designado","ajudante","transicao","depois","usado"])p[k]=a[k]});
+  for(const k of["presidente","oracaoIni","oracaoFim","introducao","anuncios"])nova[k]=antiga[k];return nova}
 
 /* ---------- Leitura ---------- */
 const nome=v=>v?`<span class="blank">${esc(v)}</span>`:`<span class="blank empty">&nbsp;</span>`;
-function textoTransicao(p){const modelo=p.transicao.trim()||(p.tipo==="parte"?M.modelo.trim():"");if(!modelo)return"";
-  const vals={designado:nome(p.designado),ajudante:nome(p.ajudante),titulo:esc(p.titulo),min:esc(p.min)};
-  return esc(modelo).replace(/\{(designado|ajudante|titulo|min)\}/g,(x,k)=>vals[k])}
+function preencher(texto,p){const vals={designado:nome(p.designado),ajudante:nome(p.ajudante),titulo:esc(p.titulo),min:esc(p.min)};
+  return esc(texto).replace(/\{(designado|ajudante|titulo|min)\}/g,(x,k)=>vals[k])}
 function renderMeio(){
-  let html=`<div class="ms-head"><p class="t">${esc(M.rotulo||faixaSemana(M.semana))}</p>
+  if(!M){$("msSheet").innerHTML=`<div class="empty-state">Nenhuma semana guardada ainda.<br><br><button class="btn primary" type="button" data-ms-ir="editar-meio">Importar da apostila</button></div>`;return}
+  let html=`<div class="ms-head"><p class="t">${esc(rotuloDaSemana(M))}</p>
     <p class="m">${M.leitura?esc(M.leitura)+" · ":""}Presidente: ${nome(M.presidente)}</p></div>`;
-  let sec="";
+  if(M.introducao.trim())html+=`<span class="ms-sec" data-s="nota">Introdução</span><p class="ms-livre">${esc(M.introducao)}</p>`;
+  let sec="",anunciosFeito=false;
+  const anuncios=()=>{anunciosFeito=true;return M.anuncios.trim()?`<span class="ms-sec" data-s="nota">Anúncios</span><p class="ms-livre">${esc(M.anuncios)}</p>`:""};
   for(const p of ordenadas()){
-    if(p.secao!==sec){sec=p.secao;if(sec!=="abertura"&&sec!=="encerramento")html+=`<span class="ms-sec" data-s="${sec}">${esc(SECOES[SECAO_ORDEM[sec]][1])}</span>`}
-    const tr=textoTransicao(p),aj=rotuloAjudante(p),ativo=mmAtiva===p.id;
+    if(p.secao!==sec){sec=p.secao;if(sec==="encerramento")html+=anuncios();
+      else if(sec!=="abertura")html+=`<span class="ms-sec" data-s="${sec}">${esc(SECOES[SECAO_ORDEM[sec]][1])}</span>`}
+    const antes=p.transicao.trim()?preencher(p.transicao,p):(p.tipo==="parte"&&W.modelo.trim()?preencher(W.modelo,p):"");
+    const aj=rotuloAjudante(p),ativo=mmAtiva===p.id;
     let nomes="";
     if(p.tipo==="parte")nomes=`${rotuloDesignado(p)}: ${nome(p.designado)}${aj?` · ${aj}: ${nome(p.ajudante)}`:""}`;
     else if(p.tipo==="cantico"&&/ora[çc][ãa]o/i.test(p.titulo)&&(p.secao==="abertura"||p.secao==="encerramento"))
       nomes=`Oração: ${nome(p.secao==="abertura"?M.oracaoIni:M.oracaoFim)}`;
     const usado=p.usado?`<span class="ms-usado${p.usado>(+p.min||0)*60?" over":""}">usou ${mmss(p.usado)}</span>`:"";
     html+=`<div class="ms-parte${ativo?" cur":""}" data-id="${p.id}">
-      ${tr?`<p class="ms-trans">${tr}</p>`:""}
+      ${antes?`<p class="ms-trans">${antes}</p>`:""}
       <div><span class="ms-tit">${p.num?esc(p.num)+". ":""}${esc(p.titulo)||"<i>sem título</i>"}</span> ${p.min?`<span class="ms-min">(${esc(p.min)} min)</span>`:""}</div>
       ${p.ref?`<div class="ms-ref">${esc(p.ref)}</div>`:""}
       ${nomes?`<div class="ms-nomes">${nomes}</div>`:""}
+      ${p.depois.trim()?`<p class="ms-trans ms-depois">${preencher(p.depois,p)}</p>`:""}
       ${cronometrada(p)||usado?`<div class="ms-acoes">${cronometrada(p)?`<button class="btn sm${ativo?"":" primary"}" type="button" data-ms-play="${p.id}">${ativo?"Encerrar":p.usado?"▶ Reiniciar":"▶ Iniciar"}</button>`:""}${usado}</div>`:""}
     </div>`}
+  if(!anunciosFeito)html+=anuncios();
   $("msSheet").innerHTML=html;
 }
 
 /* ---------- Edição ---------- */
 const sel=(obj,v)=>Object.entries(obj).map(([k,l])=>`<option value="${k}"${k===v?" selected":""}>${esc(l)}</option>`).join("");
 function campoMs(p,k,label,extra=""){return`<div class="f${extra}"><label for="ms-${k}-${p.id}">${label}</label><input id="ms-${k}-${p.id}" data-k="${k}" value="${esc(p[k])}"${k==="min"||k==="num"?' inputmode="numeric"':""}></div>`}
+function renderSeletores(){const l=semanasOrdenadas(),hoje=segundaDaSemana();
+  const html=l.map(i=>`<option value="${i}"${i===W.atual?" selected":""}>${esc(rotuloDaSemana(W.semanas[i]))}${i===hoje?" (esta semana)":""}</option>`).join("");
+  document.querySelectorAll(".ms-sel").forEach(s=>{s.innerHTML=html;s.disabled=!l.length});
+  document.querySelector(".ms-escolher").hidden=!l.length}
+const CAMPOS_SEMANA=[["rotulo","msRotulo"],["leitura","msLeitura"],["presidente","msPresidente"],["oracaoIni","msOracaoIni"],["oracaoFim","msOracaoFim"],["introducao","msIntro"],["anuncios","msAnuncios"]];
 function renderMeioEdit(){
-  $("msSemana").value=M.semana;$("msSemanaInfo").textContent=faixaSemana(M.semana);
-  for(const[k,id]of[["rotulo","msRotulo"],["leitura","msLeitura"],["presidente","msPresidente"],["oracaoIni","msOracaoIni"],["oracaoFim","msOracaoFim"],["modelo","msModelo"]])$(id).value=M[k];
-  $("msModelo").placeholder=MODELO_PAD;
+  $("msModelo").value=W.modelo;$("msModelo").placeholder=MODELO_PAD;
+  $("msEdicao").hidden=!M;$("msVazioEdit").hidden=!!M;if(!M)return;
+  for(const[k,id]of CAMPOS_SEMANA)$(id).value=M[k];
   const ord=ordenadas();let html="";
   for(const[s,titulo]of SECOES){const grupo=ord.filter(p=>p.secao===s);
     html+=`<p class="ms-grupo-t">${esc(titulo)}</p><div class="ms-grupo">`;
@@ -1429,17 +1506,25 @@ function renderMeioEdit(){
           ${campoMs(p,"num","Nº")}${campoMs(p,"min","Min")}${campoMs(p,"titulo","Título"," ms-tf")}
           ${p.tipo==="parte"?campoMs(p,"designado",rotuloDesignado(p)," w2")+(aj?campoMs(p,"ajudante",aj," w2"):""):""}
         </div>
-        ${p.tipo==="parte"?`<div style="margin-top:8px">${campoMs(p,"ref","Observação (ex.: de casa em casa)")}</div>
-        <details${p.transicao?" open":""}><summary>Texto de transição desta parte</summary>
-          <div class="f" style="margin-top:6px"><label for="ms-transicao-${p.id}">Se ficar vazio, usa o modelo</label>
-          <textarea id="ms-transicao-${p.id}" data-k="transicao" rows="2">${esc(p.transicao)}</textarea></div></details>`:""}
+        ${p.tipo==="parte"?`<div style="margin-top:8px">${campoMs(p,"ref","Observação (ex.: de casa em casa)")}</div>`:""}
+        <details${p.transicao||p.depois?" open":""}><summary>Texto antes e depois</summary>
+          <div class="f" style="margin-top:6px"><label for="ms-transicao-${p.id}">Antes da parte${p.tipo==="parte"?" (vazio = texto automático)":""}</label>
+          <textarea id="ms-transicao-${p.id}" data-k="transicao" rows="2">${esc(p.transicao)}</textarea></div>
+          <div class="f" style="margin-top:6px"><label for="ms-depois-${p.id}">Depois da parte</label>
+          <textarea id="ms-depois-${p.id}" data-k="depois" rows="2">${esc(p.depois)}</textarea></div></details>
       </div>`});
     html+=`</div><button class="btn sm" type="button" data-add="${s}">+ Parte em ${esc(titulo)}</button>`}
   $("msLista").innerHTML=html;somaMeio();
 }
-function somaMeio(){const t=M.partes.reduce((a,p)=>a+(p.tipo!=="cantico"?(+p.min||0):0),0);
-  $("msSoma").textContent=`Soma das partes: ${t} min (sem cânticos)`}
-const parteDe=el=>{const d=el.closest(".blk");return d&&M.partes.find(p=>p.id===d.dataset.id)};
+function somaMeio(){if(!M)return;const t=M.partes.reduce((a,p)=>a+(p.tipo!=="cantico"?(+p.min||0):0),0);
+  $("msSoma").textContent=`Soma: ${t} min (sem cânticos)`}
+function renderMsHist(){const l=semanasOrdenadas().reverse(),ul=$("msHist");
+  ul.innerHTML=l.length?l.map(i=>{const s=W.semanas[i];return`<li><div class="info"><b>${esc(rotuloDaSemana(s))}</b>
+    <span>${s.leitura?esc(s.leitura)+" · ":""}Presidente: ${esc(s.presidente||"—")}</span></div>
+    <button class="btn sm" type="button" data-ms-abrir="${i}">Abrir</button></li>`}).join(""):'<li class="empty-state">Nenhuma semana guardada ainda.</li>'}
+function renderTudoMeio(){renderSeletores();renderMeio();if(curTab==="editar-meio")renderMeioEdit();if(curTab==="historico")renderMsHist();atualizarDataTopo()}
+
+const parteDe=el=>{const d=el.closest(".blk");return d&&M&&M.partes.find(p=>p.id===d.dataset.id)};
 $("msLista").addEventListener("input",e=>{const p=parteDe(e.target),k=e.target.dataset.k;if(!p||!k||e.target.tagName==="SELECT")return;
   p[k]=e.target.value;saveM();renderMeio();if(k==="min")somaMeio();
   if(k==="titulo"){const blk=e.target.closest(".blk"),aj=rotuloAjudante(p);
@@ -1447,7 +1532,7 @@ $("msLista").addEventListener("input",e=>{const p=parteDe(e.target),k=e.target.d
     if(!!aj!==!!blk.querySelector("[data-k='ajudante']"))renderMeioEdit()}});
 $("msLista").addEventListener("change",e=>{if(e.target.tagName!=="SELECT")return;const p=parteDe(e.target);if(!p)return;
   p[e.target.dataset.k]=e.target.value;saveM();renderMeio();renderMeioEdit()});
-$("msLista").addEventListener("click",e=>{
+$("msLista").addEventListener("click",e=>{if(!M)return;
   const add=e.target.closest("[data-add]");
   if(add){const p=novaParte(add.dataset.add,"parte");M.partes.push(p);saveM();renderMeioEdit();renderMeio();$("ms-titulo-"+p.id).focus();return}
   const a=e.target.closest("[data-act]");if(!a)return;const p=parteDe(a);if(!p)return;
@@ -1459,33 +1544,43 @@ $("msLista").addEventListener("click",e=>{
   else if(a.dataset.act==="delok"){if(mmAtiva===p.id)pararParte(false);M.partes.splice(M.partes.indexOf(p),1)}
   else if(a.dataset.act!=="delno")return;
   saveM();renderMeioEdit();renderMeio()});
-for(const[k,id]of[["rotulo","msRotulo"],["leitura","msLeitura"],["presidente","msPresidente"],["oracaoIni","msOracaoIni"],["oracaoFim","msOracaoFim"],["modelo","msModelo"]])
-  $(id).addEventListener("input",e=>{M[k]=e.target.value;saveM();renderMeio();if(modoAtual==="meio")atualizarDataTopo()});
-$("msSemana").addEventListener("change",e=>{if(!e.target.value)return;M.semana=e.target.value;saveM();$("msSemanaInfo").textContent=faixaSemana(M.semana);renderMeio();atualizarDataTopo()});
-$("msAbrirSite").onclick=()=>{window.open(linkSemana(M.semana),"_blank","noopener")};
+for(const[k,id]of CAMPOS_SEMANA)$(id).addEventListener("input",e=>{if(!M)return;M[k]=e.target.value;saveM();renderMeio();
+  if(k==="rotulo"){renderSeletores();atualizarDataTopo()}});
+$("msModelo").addEventListener("input",e=>{W.modelo=e.target.value;saveM();renderMeio()});
+document.querySelectorAll(".ms-sel").forEach(s=>s.addEventListener("change",e=>selecionarSemana(e.target.value)));
+$("msAbrirSite").onclick=()=>{window.open(linkSemana(M?M.semana:segundaDaSemana()),"_blank","noopener")};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ms-ir]");if(b)showTab(b.dataset.msIr)});
 
-let colagem=null;
-function aplicarColagem(){const r=colagem;colagem=null;
+/* Importar: encontra as semanas e pergunta quais guardar. */
+let encontradas=[];
+$("msOrganizar").onclick=()=>{encontradas=lerSemanas($("msColar").value);
+  if(!encontradas.length){toast("Não encontrei semanas. Copie incluindo a data da semana (ex.: 7-13 de dezembro).");$("msEscolha").hidden=true;return}
+  $("msEscolhaLista").innerHTML=encontradas.map((s,i)=>{const n=s.partes.filter(p=>p.tipo==="parte").length,ja=!!W.semanas[s.iso];
+    return`<label class="check"><input type="checkbox" data-i="${i}" checked> <span>${esc(rotuloDaSemana({rotulo:s.rotulo,semana:s.iso}))}
+      <small class="sum">· ${n} parte(s)${ja?" · já guardada, os nomes serão mantidos":""}</small></span></label>`}).join("");
+  $("msEscolha").hidden=false;$("msImportar").focus()};
+$("msImportarNao").onclick=()=>{$("msEscolha").hidden=true;encontradas=[]};
+$("msImportar").onclick=()=>{const marcadas=[...$("msEscolhaLista").querySelectorAll("input:checked")].map(c=>encontradas[+c.dataset.i]);
+  if(!marcadas.length){toast("Marque pelo menos uma semana");return}
   if(mmAtiva)pararParte(false);
-  M.partes=r.partes;if(r.rotulo)M.rotulo=r.rotulo;if(r.leitura)M.leitura=r.leitura;
-  saveM();$("msColar").value="";$("msColarConfirm").hidden=true;renderMeioEdit();renderMeio();atualizarDataTopo();
-  toast(r.partes.length+" itens organizados. Confira as partes.")}
-$("msOrganizar").onclick=()=>{const r=organizarProgramacao($("msColar").value);
-  if(r.partes.filter(p=>p.tipo==="parte").length<3){toast("Não reconheci a programação. Copie de novo, incluindo os títulos das partes.");return}
-  colagem=r;
-  const temNomes=M.partes.some(p=>p.designado||p.ajudante||p.transicao);
-  if(temNomes){$("msColarConfirm").hidden=false;$("msColarSim").focus()}else aplicarColagem()};
-$("msColarSim").onclick=aplicarColagem;
-$("msColarNao").onclick=()=>{colagem=null;$("msColarConfirm").hidden=true};
-$("msNova").onclick=()=>{$("msNovaConfirm").hidden=false};
-$("msNovaNao").onclick=()=>{$("msNovaConfirm").hidden=true};
-$("msNovaSim").onclick=()=>{if(mmAtiva)pararParte(false);const modelo=M.modelo;M=MVAZIO();M.modelo=modelo;
-  M.semana=segundaDaSemana();saveM();renderMeioEdit();renderMeio();atualizarDataTopo();$("msNovaConfirm").hidden=true;toast("Nova semana iniciada")};
+  for(const s of marcadas){let nova=novaSemana(s.iso,s.partes);nova.rotulo=s.rotulo;nova.leitura=s.leitura;
+    if(W.semanas[s.iso])nova=mesclar(W.semanas[s.iso],nova);W.semanas[s.iso]=nova}
+  const alvo=W.semanas[segundaDaSemana()]&&marcadas.some(s=>s.iso===segundaDaSemana())?segundaDaSemana():marcadas[0].iso;
+  $("msColar").value="";$("msEscolha").hidden=true;encontradas=[];
+  selecionarSemana(alvo);renderMeioEdit();toast(marcadas.length+" semana(s) guardada(s)")};
+$("msNovaData").value=segundaDaSemana();
+$("msCriar").onclick=()=>{const v=$("msNovaData").value;if(!isoOk(v)){toast("Escolha uma data");return}
+  const iso=segundaDaSemana(dataDe(v));if(!W.semanas[iso])W.semanas[iso]=novaSemana(iso);selecionarSemana(iso);renderMeioEdit();toast("Semana criada")};
+$("msExcluir").onclick=()=>{$("msExcluirConfirm").hidden=false};
+$("msExcluirNao").onclick=()=>{$("msExcluirConfirm").hidden=true};
+$("msExcluirSim").onclick=()=>{if(!M)return;delete W.semanas[W.atual];$("msExcluirConfirm").hidden=true;
+  selecionarSemana(semanaDeHoje());renderMeioEdit();toast("Semana excluída")};
+$("msHist").addEventListener("click",e=>{const b=e.target.closest("[data-ms-abrir]");if(!b)return;selecionarSemana(b.dataset.msAbrir);showTab("meio")});
 
 /* ---------- Cronômetro por parte ---------- */
 let mmAtiva=null,mmT0=null,mmAcc=0,mmTick=null,mmAvisou=false;
 const mmDecorrido=()=>Math.floor((mmAcc+(mmT0?Date.now()-mmT0:0))/1000);
-const parteAtiva=()=>M.partes.find(p=>p.id===mmAtiva);
+const parteAtiva=()=>M&&M.partes.find(p=>p.id===mmAtiva);
 function desenharMm(){const p=parteAtiva();if(!p)return;const s=mmDecorrido(),meta=(+p.min||0)*60;
   $("mmT").textContent=mmss(s);$("mmMeta").textContent="/"+(+p.min||0);$("mmNum").textContent=p.num?"P"+p.num:"";
   const st=s>meta?"over":s>=meta-30?"warn":"";
@@ -1500,7 +1595,7 @@ function iniciarParte(p){if(mmAtiva)pararParte(true);
 function pararParte(guardar=true){const p=parteAtiva();
   if(p&&guardar){p.usado=mmDecorrido();saveM()}
   mmAtiva=null;mmT0=null;mmAcc=0;clearInterval(mmTick);mostrarMm();renderMeio()}
-$("msSheet").addEventListener("click",e=>{const b=e.target.closest("[data-ms-play]");if(!b)return;
+$("msSheet").addEventListener("click",e=>{const b=e.target.closest("[data-ms-play]");if(!b||!M)return;
   const p=M.partes.find(x=>x.id===b.dataset.msPlay);if(!p)return;
   if(mmAtiva===p.id)pararParte(true);else iniciarParte(p)});
 $("mmGo").onclick=()=>{if(!mmAtiva)return;
@@ -1511,7 +1606,7 @@ $("mmProx").onclick=()=>{const ord=ordenadas().filter(cronometrada),i=ord.findIn
   pararParte(true);if(i>=0&&ord[i+1])iniciarParte(ord[i+1]);else toast("Última parte encerrada")};
 
 /* ---------- Seletor Fim de semana / Meio de semana ---------- */
-function atualizarDataTopo(){if(modoAtual==="meio")$("hdrDate").textContent=M.rotulo||faixaSemana(M.semana);else $("hdrDate").textContent=fmtData(S.data)}
+function atualizarDataTopo(){if(modoAtual==="meio")$("hdrDate").textContent=M?rotuloDaSemana(M):"";else $("hdrDate").textContent=fmtData(S.data)}
 function aplicarModo(modo,trocarAba=true){modoAtual=modo;ls.set(MODOKEY,modo);
   document.querySelectorAll("[data-modo-sel]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.modoSel===modo)));
   document.querySelectorAll("nav.tabs button[data-modo]").forEach(b=>b.hidden=b.dataset.modo!==modo);
@@ -1524,10 +1619,12 @@ function aoMostrarAba(nome){
   else if(["presidencia","editar","discurso","editar-discurso"].includes(nome)&&modoAtual!=="fim")aplicarModo("fim",false);
   if(nome==="editar-meio")renderMeioEdit();
   if(nome==="meio")renderMeio();
+  if(nome==="historico")renderMsHist();
   atualizarDataTopo();mostrarMm()}
 
 /* ---------- Início do meio de semana ---------- */
-renderMeio();
+{const hoje=semanaDeHoje();if(hoje&&hoje!==W.atual){W.atual=hoje;M=W.semanas[hoje];saveM()}}
+renderSeletores();renderMeio();
 {const h=location.hash.slice(1);
   if(h==="meio"||h==="editar-meio")showTab(h);
   else if(modoAtual==="meio"&&!["meio","editar-meio","personalizar","historico"].includes(h))showTab("meio");
