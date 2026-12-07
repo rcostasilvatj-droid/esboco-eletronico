@@ -1,7 +1,7 @@
 {
   "name": "Esboço Eletrônico",
   "short_name": "Esboço",
-  "description": "Presidência da Reunião Pública e esboço do discurso. by Ricardo Silva",
+  "description": "Presidência da Reunião Pública e do meio de semana, e esboço do discurso. by Ricardo Silva",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
